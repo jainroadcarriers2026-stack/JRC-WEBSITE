@@ -1,0 +1,19 @@
+# Render Blueprint: one paid instance with a disk, because leads live in a SQLite file.
+services:
+  - type: web
+    name: jrc-website
+    runtime: docker
+    region: singapore # closest Render region to India; cannot be changed later
+    plan: 0.5c-512mb
+    healthCheckPath: /api/health
+    disk:
+      name: leads
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_PATH
+        value: /data/jrc.db
+      - key: ADMIN_PASSWORD # at least 12 characters; asked for when the Blueprint is created
+        sync: false
