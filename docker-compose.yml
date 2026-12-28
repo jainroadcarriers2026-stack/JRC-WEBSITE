@@ -1,0 +1,20 @@
+# DOMAIN=www.example.com docker compose up -d --build
+services:
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${DOMAIN:?set DOMAIN}
+    env_file: .env.local
+    environment:
+      NEXT_PUBLIC_SITE_URL: https://${DOMAIN}
+      DATABASE_PATH: /data/jrc.db
+    volumes: ["leads:/data"]
+    restart: unless-stopped
+  caddy: # obtains and renews the HTTPS certificate
+    image: caddy:2
+    command: caddy reverse-proxy --from ${DOMAIN} --to web:3000
+    ports: ["80:80", "443:443"]
+    volumes: ["certs:/data"]
+    restart: unless-stopped
+volumes: { leads: {}, certs: {} }
